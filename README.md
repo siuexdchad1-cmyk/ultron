@@ -45,9 +45,12 @@ This is an early-stage build. The current state:
 | web/ | web screen: trace and confirm button |
 | docs/ | synopsis, step-by-step guide, plan, weekly prompts |
 
-## Contributors
+## Team
 
-- _To be added_
+- Swara Kini
+- Siddhi Patil
+- Aayush Pathare
+- Arya Tare
 
 ## Licence and credits
 
