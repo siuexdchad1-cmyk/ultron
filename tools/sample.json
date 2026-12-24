@@ -1,0 +1,24 @@
+{
+  "mail": [
+    {"id": "m1", "from": "Prof. Kulkarni <kulkarni@college.example>", "subject": "Project review on Monday", "date": "2026-12-24", "text": "Dear team, your first project review is on Monday at 11 am in Lab 3. Bring the architecture diagram, the project diary and a short demo. Each member should explain the part they built."},
+    {"id": "m2", "from": "Library <library@college.example>", "subject": "Book return reminder", "date": "2026-12-23", "text": "The book Artificial Intelligence: A Modern Approach is due on Saturday. You can renew it once at the library desk."},
+    {"id": "m3", "from": "Neha Joshi <neha@example.com>", "subject": "Dataset for speech study", "date": "2026-12-22", "text": "Hi, I recorded 25 clips in Marathi and Hindi. The files are in the shared folder. Two clips are noisy and should be recorded again. Call me on 98200 12345 if anything is missing."},
+    {"id": "m4", "from": "Exam Cell <exam@college.example>", "subject": "Practical exam timetable", "date": "2026-12-21", "text": "The machine learning practical is on 12 January at 10 am. Bring your journal and identity card."},
+    {"id": "m5", "from": "Rohan Mehta <rohan@example.com>", "subject": "Football on Sunday", "date": "2026-12-20", "text": "We are playing at 7 am on the college ground. Are you in? Bring water."}
+  ],
+  "issues": [
+    {"number": 14, "title": "Voice stops when the network drops", "state": "open", "author": "swara", "body": "The microphone button stays red after the connection is lost. Steps: start talking, turn off Wi-Fi."},
+    {"number": 12, "title": "Add Marathi replies", "state": "open", "author": "siddhi", "body": "Replies are in English even when the question is in Marathi."},
+    {"number": 9, "title": "Write tests for the policy gate", "state": "open", "author": "aayush", "body": "Cover reused confirmations, changed arguments and expired clicks."}
+  ],
+  "pulls": [
+    {"number": 15, "title": "Show the delay of each stage", "state": "open", "author": "arya", "body": "Adds a time next to every step on the trace screen. Ready for review."}
+  ],
+  "notes": [
+    {"title": "Deadlines", "text": "Synopsis correction is due on {+2}.\nMachine learning assignment 3 is due on {+5}.\nProject diary signature is due on {+7}."},
+    {"title": "Neural networks revision", "text": "A perceptron separates data with a straight line. Backpropagation updates the weights by passing the error backwards through the network. An activation function such as ReLU adds non-linearity to the network. Overfitting happens when the model memorises the training data. Dropout reduces overfitting by switching off random neurons during training."},
+    {"title": "Git commands", "text": "To delete a branch use git branch -d name. To undo the last commit but keep the changes use git reset --soft HEAD~1. To see who changed a line use git blame."},
+    {"title": "Database normalisation", "text": "First normal form removes repeating groups from a table. Second normal form removes partial dependency on the primary key. Third normal form removes transitive dependency between columns."},
+    {"title": "Viva preparation", "text": "Prompt injection means hidden instructions inside data that a language model reads. MCP is an open standard that connects assistants to tools. The taint lock limits actions after the assistant reads outside content."}
+  ]
+}

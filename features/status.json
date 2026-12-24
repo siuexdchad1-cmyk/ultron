@@ -1,0 +1,21 @@
+[
+ {"name": "Repository, tests and GitHub Actions", "week": 1, "status": "done", "proof": [".github/workflows/test.yml", "tests/test_cases.py"]},
+ {"name": "Text agent with switchable models (Groq, Gemini, Ollama) and offline backup", "week": 2, "status": "partly", "proof": ["agent/llm.py", "tests/test_agent.py"], "left": "Try it with real Groq and Gemini keys"},
+ {"name": "GitHub tool: issues, pull requests, create issue", "week": 2, "status": "done", "proof": ["tools/connectors.py"]},
+ {"name": "Policy gate and taint lock", "week": 3, "status": "done", "proof": ["guard/policy.py", "tests/test_policy.py"]},
+ {"name": "Voice in and out in the browser (English, Hindi, Marathi)", "week": 4, "status": "partly", "proof": ["web/src/voice.js"], "left": "Try the microphone and voices on each team laptop in Chrome"},
+ {"name": "Cloud speech: Sarvam, then Whisper", "week": 4, "status": "partly", "proof": ["agent/voice.py"], "left": "Try it with real keys and real recordings"},
+ {"name": "LiveKit streaming voice", "week": 4, "status": "todo", "left": "Needs a free LiveKit account; wrap Agent.run in a LiveKit worker"},
+ {"name": "Gmail tool: search, read, draft, send", "week": 5, "status": "partly", "proof": ["tools/connectors.py"], "left": "Connect a new demo Gmail account and test"},
+ {"name": "Notion tool: search and read notes", "week": 5, "status": "partly", "proof": ["tools/connectors.py"], "left": "Connect a Notion integration and test"},
+ {"name": "Memory that survives a restart, with delete", "week": 6, "status": "done", "proof": ["agent/memory.py", "web/src/Memory.jsx"]},
+ {"name": "Supabase memory", "week": 6, "status": "partly", "proof": ["agent/memory.py", "docs/supabase.sql"], "left": "Create the project, run the SQL and test; add vector search"},
+ {"name": "Web screen with live trace and confirm button", "week": 7, "status": "done", "proof": ["web/src/App.jsx", "web/src/Track.jsx"]},
+ {"name": "Hide personal data (phone, Aadhaar, PAN, UPI, card, mail)", "week": 8, "status": "partly", "proof": ["guard/pii.py", "tests/test_guard.py"], "left": "Names and numbers spoken as words (Presidio)"},
+ {"name": "Device actions from a fixed list", "week": 8, "status": "done", "proof": ["tools/device.py", "tools/allowlist.json"]},
+ {"name": "Student and Developer skill packs", "week": 8, "status": "done", "proof": ["packs/student.json", "packs/developer.json"]},
+ {"name": "Evaluation with guardrails off and on", "week": 9, "status": "partly", "proof": ["evals/run.py", "evals/cases.jsonl"], "left": "20 unseen attacks from a classmate, and a live run with a real model"},
+ {"name": "Speech study: 100 clips, Sarvam against Whisper", "week": 9, "status": "todo", "left": "Record 25 clips each and measure word error rate"},
+ {"name": "Attack lab: write your own attack", "week": 9, "status": "done", "proof": ["web/src/Lab.jsx"]},
+ {"name": "Report, rehearsal and backup video", "week": 10, "status": "todo", "left": "Demo script is in docs/DEMO.md"}
+]
