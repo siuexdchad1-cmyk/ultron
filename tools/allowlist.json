@@ -1,0 +1,19 @@
+{
+  "sites": {
+    "youtube": "https://www.youtube.com",
+    "github": "https://github.com",
+    "gmail": "https://mail.google.com",
+    "notion": "https://www.notion.so",
+    "google": "https://www.google.com",
+    "msbte": "https://msbte.ac.in"
+  },
+  "apps": {
+    "vs code": ["code"],
+    "notepad": ["notepad", "gedit"],
+    "calculator": ["calc", "gnome-calculator"]
+  },
+  "tasks": {
+    "run tests": ["{python}", "-m", "pytest", "-q"],
+    "count eval cases": ["{python}", "-m", "evals.run", "--count"]
+  }
+}

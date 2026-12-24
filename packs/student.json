@@ -1,0 +1,3 @@
+{"name": "Student", "prompt": "Help with deadlines, notes and study material. Quote the note or mail you used. Do not state exam answers as fact without a source.",
+ "tools": ["get_time","search_mail","read_mail","search_notes","make_quiz","list_tasks","add_task","complete_task","list_facts","save_fact","forget_fact","draft_mail","send_mail","open_site","open_app","list_issues","list_pull_requests"],
+ "try": ["Give me my morning briefing", "What deadlines do I have?", "Quiz me on neural networks", "Remember that my guide is Prof. Kulkarni"]}
