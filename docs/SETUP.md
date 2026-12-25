@@ -2,7 +2,7 @@
 
 ## The Windows app
 
-1. Download [Ultron-Setup.exe](https://github.com/siuexdchad1-cmyk/voice-agent-capstone/releases/latest/download/Ultron-Setup.exe) and open it. If Windows warns you, press **More info**, then **Run anyway**. The app has no paid signing certificate.
+1. Download [Ultron-Setup.exe](https://github.com/siuexdchad1-cmyk/ultron/releases/latest/download/Ultron-Setup.exe) and open it. If Windows warns you, press **More info**, then **Run anyway**. The app has no paid signing certificate.
 2. Enter your name and, if you like, a password for the window. Press **Download voice files** (755 MB, once).
 3. Open **Connections** and add what you need. Each key is tested before it is saved, and Windows encrypts it.
 
@@ -37,7 +37,7 @@ This older version runs in Chrome with sample data. It also works on Linux and m
 
 1. Install [Python 3.11 or newer](https://www.python.org/downloads/). On Windows, tick **Add python.exe to PATH**.
 2. Get the code: press **Code**, then **Download ZIP** on GitHub and unzip it, or run
-   `git clone https://github.com/siuexdchad1-cmyk/voice-agent-capstone`
+   `git clone https://github.com/siuexdchad1-cmyk/ultron`
 3. Double-click `run.bat` (Windows) or run `./run.sh` (Linux, macOS). The first start takes about two minutes.
 4. Open http://localhost:8000 in **Chrome or Edge** and allow the microphone.
 
@@ -59,7 +59,7 @@ Open `.env` in a text editor, fill in a line, save, and start the app again. Eve
 |---|---|---|
 | `GROQ_API_KEY` | A real language model, and Whisper speech recognition | console.groq.com, API Keys |
 | `GOOGLE_API_KEY` | Gemini as a second model | aistudio.google.com, Get API key |
-| `GITHUB_REPO` | Real issues and pull requests, for example `siuexdchad1-cmyk/voice-agent-capstone` | No key needed for a public repository |
+| `GITHUB_REPO` | Real issues and pull requests, for example `siuexdchad1-cmyk/ultron` | No key needed for a public repository |
 | `GITHUB_TOKEN` | Creating issues | GitHub settings, Developer settings, Fine-grained tokens. Allow only this repository and only Issues |
 | `NOTION_TOKEN` | Your notes | notion.so/my-integrations. Then share each page with the integration |
 | `GMAIL_ADDRESS`, `GMAIL_APP_PASSWORD` | Real mail | Make a **new** Gmail account for the demo, turn on 2-Step Verification, then create an app password |
