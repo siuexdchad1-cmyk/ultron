@@ -10,6 +10,7 @@ SERVICES = {
     "api.groq.com": ("Language model and Whisper", "Has a free tier with daily limits. No card needed."),
     "generativelanguage.googleapis.com": ("Gemini language model", "Has a free tier. Free prompts may be used to improve the product, so use made-up data."),
     "127.0.0.1:11434": ("Ollama, a model on your own laptop", "Always free and works offline."),
+    "www.google.com": ("Web search in your browser", "Free."),
     "api.sarvam.ai": ("Speech to text", "PAID after the signup credit. Leave the key empty to stay free."),
     "api.github.com": ("Issues and pull requests", "Free."),
     "api.notion.com": ("Notes", "Free."),

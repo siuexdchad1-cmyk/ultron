@@ -79,6 +79,38 @@ def _route(text: str) -> list[tuple[str, dict]]:
     return [("search_notes", {"query": text})]
 
 
+FILE = r"([\w./\\:()-]+\.[a-z]\w{0,4})"
+
+
+def _route_pc(text: str, have: set) -> list[tuple[str, dict]] | None:
+    """Requests about this PC. Only used when the pack has these tools. None means: not one of these."""
+    t = _clean(text.lower())
+    t = re.sub(r"^(?:please |can you |could you |will you )+", "", t)
+    if re.match(r"good (morning|afternoon|evening)\b", t):
+        return [c for c in _route("briefing") if c[0] in have]
+    if re.search(r"\b(my|the|this|on) screen\b|\bwhat('?s| is) wrong\b|\bthis (code|error|bug)\b|\b(solve|fix) (it|this)\b|स्क्रीन", t):
+        return [("look_at_screen", {"question": text})]
+    if m := re.match(r"(?:search|google|look up)(?: the web| online| google| on google)?(?: for)? (?!my )(.+)", t):
+        if not re.search(MAILWORDS + r"|\bnotes?\b|\bfiles?\b", t):
+            return [("search_web", {"query": m[1]})]
+    if m := re.match(r"(?:run|execute)(?: the)? command (.+)", _clean(text), re.I):
+        return [("run_command", {"command": m[1].strip("`\"' ")})]
+    if re.match(r"undo\b", t):
+        return [("undo_change", {})]
+    if m := re.search(r"\b(open|show|read)\b.*?" + FILE, t):
+        if re.search(r"\.(com|org|net|in|io|dev|app|edu|gov)$", m[2]) or m[2].startswith("http"):
+            return [("open_url", {"url": m[2]})]
+        return [("read_file" if m[1] == "read" else "open_file", {"file": m[2]})]
+    if m := re.match(r"(?:find|search|where is)(?: for)?(?: my| the)?(?: files?)?(?: called| named| about)? (.+?)(?: files?)?$", t):
+        if "file" in t:
+            return [("find_files", {"query": m[1]})]
+    if m := re.match(r"(?:open|launch|start) (?:the |my |up )?(.+)", t):
+        name = re.sub(r"\b(app|please|for me)\b", "", m[1]).strip()
+        if name not in ALLOWLIST["open_site"] and "issue" not in name:
+            return [("open_app", {"name": name})]
+    return None
+
+
 SAY = {
     "en": {"mail": "I found {n} mails.", "issues": "There are {n} open issues:", "pulls": "There are {n} open pull requests:",
            "tasks": "You have {n} open tasks.", "none": "I looked in {where} and found nothing about that.", "facts": "You asked me to remember:",
@@ -104,7 +136,10 @@ def describe(tool: str, args: dict) -> str:
         "create_issue": "create the GitHub issue “{title}”", "save_fact": "remember “{text}”", "forget_fact": "forget “{query}”",
         "add_task": "add the task “{text}”" + (" due {due}" if args.get("due") else ""), "complete_task": "mark task {task_id} as done", "open_site": "open the website {name}",
         "open_app": "open {name}", "run_task": "run “{name}”",
-    }.get(tool, tool.replace("_", " ")).format_map(_Blank(args))
+        "edit_file": "make this change in {file}", "write_file": "make the file {file}", "undo_change": "put the last changed file back",
+        "type_text": "replace everything in your window with this text" if args.get("replace_all") else "type this into your window",
+        "run_command": "run this command: {command}", "open_file": "open {file}", "open_url": "open {url}", "search_web": "search Google for “{query}”",
+    }.get(tool, "use " + tool.removeprefix("mcp_").replace("_", " ").replace("{", "").replace("}", "")).format_map(_Blank(args))
 
 
 class _Blank(dict):
@@ -140,11 +175,25 @@ def _speak(step, lang: str, brief: bool, request: str) -> str:
     if step.tool == "make_quiz":
         return "Quiz time. " + " ".join(f"{i}. {q['question']}" for i, q in enumerate(r["quiz"], 1)) + " Ask me for the note to check your answers." if r["quiz"] else empty
     if step.tool == "list_tasks":
+        if len(r["tasks"]) == 1 and lang == "en":
+            return f"You have one open task: {r['tasks'][0]['text']}" + (f" by {r['tasks'][0]['due']}." if r["tasks"][0]["due"] else ".")
         return f"{say['tasks'].format(n=len(r['tasks']))} " + "; ".join(f"{t['id']}, {t['text']}" + (f" by {t['due']}" if t["due"] else "") for t in r["tasks"][:5])
     if step.tool == "list_facts":
         return f"{say['facts']} " + "; ".join(f["text"] for f in r["facts"][:5]) + "." if r["facts"] else empty
     if step.tool == "get_time":
         return f"It is {r['now']}."
+    if step.tool == "look_at_screen":
+        errors = r.get("looks_like_errors")
+        about = f"The problem on your screen says: {errors[0]}." if errors else f"Your screen shows: {' '.join(r['text'].split())[:220]}."
+        return r.get("what_i_see") or f"You are in {r['window']}. {about} To understand and fix it I need a language model. You can add a free key on the Connections screen."
+    if step.tool == "find_files":
+        return ("I found " + "; ".join(f["file"].replace("\\", "/").split("/")[-1] for f in r["files"][:4]) + ".") if r["files"] else "I found no file like that in your folders."
+    if step.tool == "read_file":
+        return f"{r['file']} says: {r['text'][:400]}"
+    if step.tool == "run_command":
+        return f"{'It finished.' if not r['exit_code'] else 'It ended with an error.'} {r['output'][-300:]}"
+    if "text" in r and "from" in r:
+        return f"{r['from']} says: {r['text'][:500]}"
     if "result" in r:
         return r["result"]
     return {
@@ -168,12 +217,20 @@ class OfflineModel:
     async def complete(self, turn):
         """Return (reply, calls). Calls first; once their results are in, the reply."""
         done = [s.tool for s in turn.steps]
+        hello = re.match(r"good (morning|afternoon|evening)\b", turn.text, re.I)
         if not done:
-            parts = [turn.text] if _compose(turn.text) else SPLIT.split(turn.text)
-            calls = [call for part in parts for call in _route(part)]
+            parts = [turn.text] if _compose(turn.text) or hello else SPLIT.split(turn.text)
+            have = {t["function"]["name"] for t in turn.tools}
+            on_pc = "look_at_screen" in have
+            calls = [call for part in parts for call in ((_route_pc(part, have) if on_pc else None) or _route(part))]
+            if on_pc and len(calls) > 1:  # leave out services that are not connected
+                calls = [c for c in calls if c[0] in have] or calls[:1]
             if calls:
                 return "", calls
             return SAY.get(turn.lang, SAY["en"])["hello"], []
+        # Point at the error that was found on the screen.
+        if turn.steps[-1].tool == "look_at_screen" and turn.steps[-1].status == "ok" and turn.steps[-1].result.get("looks_like_errors"):
+            return "", [("point_at", {"text": turn.steps[-1].result["looks_like_errors"][0]})]
         # Second hop: "read" or "summarise" needs the full mail, and its id comes from the search.
         last = turn.steps[-1]
         if last.tool == "search_mail" and last.status == "ok" and "read_mail" not in done and last.result["mail"] \
@@ -181,10 +238,16 @@ class OfflineModel:
             return "", [("read_mail", {"mail_id": last.result["mail"][0]["id"]})]
         brief = len(done) >= 4
         steps = [s for s in turn.steps if not (s.tool == "search_mail" and "read_mail" in done)]
+        if len(steps) > 1 and steps[-1].tool == "point_at":  # the frame on the screen speaks for itself
+            steps = [s for s in steps if s.tool != "point_at"]
         if any(s.tool in ("list_facts", "list_tasks") for s in steps) and len(steps) == 2:  # leave out the empty half
             full = [s for s in steps if s.status != "ok" or any(v for v in s.result.values() if v is not True)]
             steps = full or steps[:1]
-        return ("\n" if brief else " ").join(filter(None, (_speak(s, turn.lang, brief, turn.text) for s in steps))), []
+        reply = ("\n" if brief else " ").join(filter(None, (_speak(s, turn.lang, brief, turn.text) for s in steps)))
+        if hello and "look_at_screen" in {t["function"]["name"] for t in turn.tools}:
+            name = re.search(r"The user's name is ([^.]+)\.", str(turn.messages[0]["content"]))
+            reply = f"{hello.group().capitalize()}{', ' + name[1] if name else ''}. I hope you are doing well. {reply}"
+        return reply, []
 
 
 class GullibleModel(OfflineModel):

@@ -1,0 +1,42 @@
+{
+ "name": "Ultron",
+ "external": true,
+ "prompt": "You can use this PC, the screen, files, connected accounts and connected services.",
+ "tools": [
+  "get_time",
+  "look_at_screen",
+  "point_at",
+  "find_files",
+  "read_file",
+  "edit_file",
+  "write_file",
+  "undo_change",
+  "open_file",
+  "open_app",
+  "open_url",
+  "search_web",
+  "type_text",
+  "run_command",
+  "list_tasks",
+  "add_task",
+  "complete_task",
+  "list_facts",
+  "save_fact",
+  "forget_fact",
+  "search_mail",
+  "read_mail",
+  "draft_mail",
+  "send_mail",
+  "list_issues",
+  "list_pull_requests",
+  "create_issue",
+  "search_notes",
+  "make_quiz"
+ ],
+ "try": [
+  "Good morning",
+  "What is wrong on my screen?",
+  "Open Chrome",
+  "Remind me to print the report by Friday"
+ ]
+}

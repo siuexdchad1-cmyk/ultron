@@ -12,3 +12,7 @@ logs/
 # Report files hold enrolment numbers, so they stay out of the public repository.
 *.docx
 *.zip
+dist/
+build/
+!web/dist/
+*.log

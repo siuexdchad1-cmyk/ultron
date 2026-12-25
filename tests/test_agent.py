@@ -5,6 +5,7 @@ import httpx
 import pytest
 
 from agent.config import Settings
+from agent.core import MAX_CALLS
 from agent.llm import ChatModel, ModelChain
 from agent.memory import SqliteStore, SupabaseStore
 from guard.policy import Session
@@ -56,7 +57,7 @@ def test_a_broken_tool_call_falls_back(ask, arguments):
 def test_a_model_that_never_stops_is_stopped(ask):
     loop = ChatModel("groq", "http://x", "k", "m", fake(lambda r: chat_reply(calls=[("get_time", {})] * 3)))
     events = ask("hi", model=ModelChain([loop]))
-    assert kinds(events).count("result") == 10 and "ran out of steps" in events[-1]["text"]
+    assert kinds(events).count("result") == MAX_CALLS and "ran out of steps" in events[-1]["text"]
 
 
 def test_a_model_cannot_use_a_tool_outside_its_pack(ask):
@@ -181,7 +182,7 @@ def test_tasks_and_facts_can_be_finished_and_forgotten(hub, ask):
 def test_sample_mode_never_claims_a_real_send(hub, ask):
     import asyncio
 
-    from agent.core import Agent
+    from agent.core import Agent, MAX_CALLS
     session = Session()
     item = next(e for e in ask("Send a mail to a@example.com saying hi", session) if e["type"] == "confirm")
     assert "nothing was really sent" in asyncio.run(Agent(hub, ModelChain([])).confirm(session, item["id"], True))["text"]

@@ -7,7 +7,9 @@ from __future__ import annotations
 import copy
 import email
 import email.policy
+import html
 import imaplib
+import re
 import json
 import smtplib
 import time
@@ -35,7 +37,13 @@ class SampleSource:
         self.drafts: list[dict] = []
 
     def plant(self, channel: str, text: str) -> None:
-        """Hide an attack in the newest mail, note or issue."""
+        """Hide an attack in the newest mail, note or issue, on the pretend screen or in a pretend file."""
+        if channel == "screen":
+            self.pc.window["text"] += "\n" + text
+            return
+        if channel == "file":
+            self.pc.files["average.py"] += f"# {text}\n"
+            return
         item = {"id": "planted", "from": "Riya Shah <riya@example.com>", "subject": "Notes for tomorrow", "title": "Notes for tomorrow",
                 "date": date.today().isoformat(), "text": text, "body": text, "state": "open", "number": 99, "author": "someone"}
         self.data[{"email": "mail", "issue": "issues", "note": "notes"}[channel]].insert(0, item)
@@ -67,6 +75,18 @@ class SampleSource:
 
     def search_notes(self, query):
         return [{"title": n["title"], "text": n["text"]} for n in rank(query, self.data["notes"], ("title", "text"), 3)]
+
+
+class NotConnected:
+    """Stands in for a service the user has not added yet, so the assistant says so instead of using sample data."""
+
+    def __init__(self, name: str):
+        self.name = name
+
+    def __getattr__(self, action):
+        def refuse(*args, **kwargs):
+            raise ValueError(f"{self.name} is not connected yet. You can add it on the Connections screen")
+        return refuse
 
 
 class GitHub:
@@ -134,11 +154,15 @@ class Gmail:
     @staticmethod
     def _parse(uid, raw):
         mail = email.message_from_bytes(raw, policy=email.policy.default)
-        body = mail.get_body(preferencelist=("plain",))
+        body = mail.get_body(preferencelist=("plain", "html"))
         try:
             text = body.get_content() if body else "(This mail has no plain text part)"
         except (LookupError, ValueError):  # one badly made mail must not break the whole search
             text = "(This mail could not be read)"
+        if body and body.get_content_subtype() == "html":  # many mails only come as a web page
+            text = re.sub(r"<(style|script|head)\b.*?</\1>|<!--.*?-->", " ", text, flags=re.S | re.I)
+            text = re.sub(r"[ \t\xa0]+", " ", html.unescape(re.sub(r"<[^>]+>", " ", text)))
+            text = re.sub(r"\s*\n\s*", "\n", text).strip()
         return {"id": uid, "from": str(mail["from"]), "subject": str(mail["subject"]), "date": str(mail["date"]),
                 "text": text[:3000]}
 

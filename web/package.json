@@ -8,6 +8,7 @@
     "build": "vite build"
   },
   "dependencies": {
+    "@fontsource-variable/instrument-sans": "^5.3.1",
     "@fontsource/khand": "^5.3.1",
     "@fontsource/mukta": "^5.3.1",
     "react": "^19.3.1",

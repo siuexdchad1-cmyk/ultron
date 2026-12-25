@@ -71,3 +71,26 @@ class Vault:
         if not isinstance(value, str):
             return value
         return TOKEN.sub(lambda m: self._real.get(m.group(), m.group()), value)
+
+
+# Things that must never be stored in memory, even when the user asks. Addresses and secrets have no fixed
+# shape, so these rules look for the words around them. They are only used for saving, not for masking.
+PRIVATE = {
+    "an address": re.compile(r"\b(my|our|his|her|home|postal|residential) address\b|\b(i|we) live (at|in) (flat|house|room|plot|no|\d)|"
+                             r"\b(flat|house|plot|room|door) (no\.?|number)?\s*\d+|\bpin ?code\b|(?<!\d)[1-8]\d{5}(?!\d)|मेरा पता|माझा पत्ता", re.I),
+    "a password or code": re.compile(r"\b(pass(word|code)|pwd|otp|cvv|(atm|upi|card) pin|secret key|api key)\b|पासवर्ड", re.I),
+    "a bank or ID number": re.compile(r"\b(account|passport|licen[cs]e|aadhaa?r|pan( card)?|enrol?lment|ifsc)( (no\.?|number|card))?( is|:)?\s*\w*\d", re.I),
+}
+NAMES = {"EMAIL": "an email address", "UPI": "a UPI id", "CARD": "a card number", "PHONE": "a phone number", "AADHAAR": "an Aadhaar number", "PAN": "a PAN number"}
+
+
+def without_private(text: str) -> str:
+    """The same text with private numbers left out, for saving."""
+    return TOKEN.sub(lambda m: f"[{m.group()[1:].split('_')[0].lower()} not saved]", Vault().mask(text))
+
+
+def private(text: str) -> list[str]:
+    """Name the kinds of private detail in this text. An empty list means it may be saved."""
+    masked = Vault().mask(text)
+    found = [name for kind, name in NAMES.items() if f"[{kind}_" in masked]
+    return found + [name for name, rule in PRIVATE.items() if rule.search(text.translate(ASCII_DIGITS))]

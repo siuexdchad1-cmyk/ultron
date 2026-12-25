@@ -10,6 +10,11 @@ from dotenv import load_dotenv
 ROOT = Path(__file__).resolve().parent.parent
 
 
+def desktop_folder() -> Path:
+    """Where the installed app keeps this user's memory, settings and log."""
+    return Path(os.environ.get("ULTRON_HOME") or Path(os.environ.get("APPDATA", Path.home())) / "Ultron")
+
+
 @dataclass
 class Settings:
     env: dict = field(default_factory=dict)
