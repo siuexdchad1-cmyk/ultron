@@ -1,5 +1,38 @@
 # Setup
 
+## The Windows app
+
+1. Download [Ultron-Setup.exe](https://github.com/siuexdchad1-cmyk/voice-agent-capstone/releases/latest/download/Ultron-Setup.exe) and open it. If Windows warns you, press **More info**, then **Run anyway**. The app has no paid signing certificate.
+2. Enter your name and, if you like, a password for the window. Press **Download voice files** (755 MB, once).
+3. Open **Connections** and add what you need. Each key is tested before it is saved, and Windows encrypts it.
+
+| Add this | You get | Where to get it |
+|---|---|---|
+| Gemini | Real conversation, and seeing your screen | [aistudio.google.com/apikey](https://aistudio.google.com/apikey), free plan |
+| Groq | Fast conversation, and a backup for Gemini | [console.groq.com/keys](https://console.groq.com/keys), free plan |
+| Gmail | Reading, drafts, sending after your yes | Turn on 2-Step Verification, then [create an app password](https://myaccount.google.com/apppasswords) |
+| GitHub | Issues and pull requests | Only the repository name for a public one |
+| Notion | Notes and deadlines | [notion.so/my-integrations](https://www.notion.so/my-integrations), then share your pages with it |
+| Any MCP server | Its tools, such as a calendar or Slack | The address or command from that server's own instructions. `npx` commands need [Node.js](https://nodejs.org) |
+
+**Talk to it:** say "Hey Ultron", or press **Ctrl+Alt+U**. After an answer it listens for seven more seconds. Say "new chat" for a clean start, "undo" after a file change, "stop" to end.
+
+**Try:** "What is wrong on my screen?", "Open Chrome", "Search for Python decorators", "Remind me to print the report by Friday", "Run command npm test", "Good morning".
+
+| Problem | Fix |
+|---|---|
+| It does not hear its name | Settings, choose the right microphone. Also check Windows settings, Privacy, Microphone, "Let desktop apps access your microphone" |
+| It misses its name in a loud room | Press **Ctrl+Alt+U** instead, or come closer to the microphone |
+| It only understands simple requests | Add a Gemini or Groq key |
+| "That is outside the folders you allowed" | Settings, Add a folder |
+| Forgot the window password | Press "Forgot your password?". This erases its memory and keys |
+
+Its data is in `%APPDATA%\Ultron`. The uninstaller asks whether to delete it.
+
+# The browser practice version
+
+This older version runs in Chrome with sample data. It also works on Linux and macOS.
+
 ## 1. Run it with no keys
 
 1. Install [Python 3.11 or newer](https://www.python.org/downloads/). On Windows, tick **Add python.exe to PATH**.

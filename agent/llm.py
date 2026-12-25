@@ -62,9 +62,9 @@ class ModelChain:
         self.models = [*models, OfflineModel()]
 
     @classmethod
-    def from_settings(cls, settings) -> "ModelChain":
+    def from_settings(cls, settings, order: str = "groq,gemini,ollama") -> "ModelChain":
         models = []
-        for name in settings.get("MODEL_ORDER", "groq,gemini,ollama").split(","):
+        for name in settings.get("MODEL_ORDER", order).split(","):
             url, key_name, model_name, default = PROVIDERS.get(name.strip().lower(), (None,) * 4)
             key, model = settings.get(key_name) if key_name else "", settings.get(model_name, default) if url else ""
             if url and model and (key or not key_name):

@@ -16,6 +16,8 @@ TABLES = {
     "facts": ("text", "outside"),
     "turns": ("session", "role", "text"),
     "tasks": ("text", "due", "done", "outside"),
+    "habits": ("topic", "hour", "day"),
+    "lessons": ("text",),
 }
 
 

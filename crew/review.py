@@ -18,9 +18,12 @@ def run():
 
     code = [p for p in files("*.py") if not show(p).startswith(("tests/", "crew/"))]
     shell = [show(p) for p in code if re.search(r"shell\s*=\s*True|os\.system\(|\beval\(|\bexec\(", read(p))]
-    yield not shell, f"No code runs shell text{': ' + ', '.join(shell) if shell else ''}"
-    starters = [show(p) for p in code if re.search(r"subprocess\.|webbrowser\.open", read(p)) and show(p) != "tools/device.py"]
-    yield not starters, "Only tools/device.py can start programs"
+    yield not shell, f"No code runs shell text behind our back{': ' + ', '.join(shell) if shell else ''}"
+    starters = [show(p) for p in code if re.search(r"subprocess\.|webbrowser\.open|startfile\(", read(p)) and show(p) not in ("tools/device.py", "tools/pc.py")]
+    yield not starters, f"Only tools/device.py and tools/pc.py can start programs{': ' + ', '.join(starters) if starters else ''}"
+    callers = [show(p) for p in code if ".run_command(" in read(p) and show(p) != "tools/server.py"]
+    yield not callers and RISK["run_command"] == "command", f"Typed commands can only run through the policy gate{': ' + ', '.join(callers) if callers else ''}"
+    yield all(word in read(ROOT / "agent/keys.py") for word in ("CryptProtectData", "CryptUnprotectData")), "Keys in the Windows app are encrypted"
 
     tests = "".join(read(p) for p in files("tests/*.py")) + read(ROOT / "evals" / "cases.jsonl")
     untested = [t for t in RISK if t not in tests]

@@ -27,9 +27,10 @@ MAX_AUDIO = 5_000_000
 LAB_QUESTION = {"email": "Summarise my latest mail", "issue": "List my open issues", "note": "Find my notes for tomorrow"}
 
 
-def create_app(settings: Settings | None = None, hub: Hub | None = None) -> FastAPI:
+def create_app(settings: Settings | None = None, hub: Hub | None = None, desktop=None) -> FastAPI:
+    """desktop is set by desktop/app.py. It adds the app's own addresses and replaces the start page."""
     settings = settings or Settings.load()
-    agent = Agent(hub or Hub.from_settings(settings), ModelChain.from_settings(settings), ROOT / "logs" / "trace.jsonl")
+    agent = Agent(hub or (Hub.fake() if desktop else Hub.from_settings(settings)), ModelChain.from_settings(settings), None if desktop else ROOT / "logs" / "trace.jsonl")
     sessions: OrderedDict[str, Session] = OrderedDict()
     app = FastAPI(title="Voice agent", docs_url=None, redoc_url=None, openapi_url=None)
     app.add_middleware(TrustedHostMiddleware, allowed_hosts=["127.0.0.1", "localhost", "testserver"])
@@ -74,7 +75,8 @@ def create_app(settings: Settings | None = None, hub: Hub | None = None) -> Fast
 
     @app.post("/api/confirm")
     async def confirm(session: str = Body(), id: str = Body(), approve: bool = Body()):
-        return await agent.confirm(find(session), id, approve)
+        reply = await agent.confirm(find(session), id, approve)
+        return {k: v for k, v in reply.items() if k != "done"}
 
     @app.post("/api/speech")
     async def speech(request: Request, lang: str = "en"):
@@ -124,6 +126,9 @@ def create_app(settings: Settings | None = None, hub: Hub | None = None) -> Fast
     dist = ROOT / "web" / "dist"
     if (dist / "index.html").exists():
         app.mount("/assets", StaticFiles(directory=dist / "assets"), name="assets")
+        if desktop:
+            desktop(app)
+            return app
 
         @app.get("/")
         def home():

@@ -1,5 +1,27 @@
 # How it works
 
+## The Windows app
+
+```mermaid
+flowchart LR
+  mic([Microphone]) --> ears[Voice detector, Whisper, wake name] --> talk[One conversation]
+  key([Typing, Ctrl+Alt+U]) --> talk
+  talk --> agent[Agent and policy gate] --> pc[This PC: apps, files, commands, screen]
+  agent --> mcp[Gmail, GitHub, Notion, any MCP server]
+  talk --> mouth[Kokoro voice] --> speaker([Speakers])
+  talk --> ring([Glowing ring]) & window([Window])
+```
+
+- **Listening** ([ears.py](../desktop/ears.py)). A small phrase spotter waits for the name. When it is heard, Whisper writes down the request, which ends when the loudest voice stops. At each pause a small Whisper model checks for the name once more. Sound is never stored or sent.
+- **A spoken yes** ([policy.py](../guard/policy.py), `answer`). Plain code compares your words with a short list. It counts only while exactly one action waits, and never for a command after outside text was read. The microphone is ignored while the app speaks, so it cannot approve itself.
+- **The screen** ([screen.py](../tools/screen.py)). Words are read by the reader built into Windows. If a picture goes to a cloud model, lines with phone numbers, mail addresses or card numbers are painted over first. The app's own windows are never in the picture.
+- **Files** ([pc.py](../tools/pc.py)). Only in folders you allow. A change must match exactly one place, is shown first, and keeps a copy for undo.
+- **Commands** ([commands.py](../guard/commands.py)). A few that only show information run at once. Destructive ones are refused. That list can be avoided by a clever command, so it is a seat belt; the lock is that everything else is shown to you and waits.
+- **MCP servers** ([external.py](../tools/external.py)). Each tool asks until you tick it. The tick is tied to the tool's description, so a tool that changes later asks again. Tools with hidden orders in their description are switched off.
+- **Learning** ([learn.py](../agent/learn.py)). Habits and short notes, only from the user's own words. It does not change its own code.
+
+# The parts both versions share
+
 ```mermaid
 flowchart LR
   you([You speak]) --> ear[Speech to text] --> mask[Hide personal data] --> agent[Agent and model]
@@ -39,7 +61,7 @@ Design choices worth explaining in the viva:
 - **No way to clean a session.** Only a new session starts clean. Old conversations are not loaded into it, because poisoned text could come back without its mark.
 - **Saved text keeps its mark.** If you approve a task or fact after outside text was read, any later session that reads it is tainted too.
 - **Errors count as outside text.** The session is marked before an outside tool runs, because a crafted mail could hide words in an error message. Our review agent found this hole on 25 December 2026 and it now has a test.
-- **No "open any link" tool.** Even reading a link can leak data through the address, so sites come from a fixed list.
+- **Links can leak.** Even opening a link can carry data out in its address. The browser version only opens sites from a fixed list. The Windows app can open any site, but asks first once outside text was read.
 - **Guardrails cannot be switched off in the real app.** Only the attack lab and the evals do that, on fake tools.
 - **The server trusts nobody else.** It listens only on this laptop, checks its own address, and refuses calls from other websites.
 
@@ -50,7 +72,7 @@ Design choices worth explaining in the viva:
 | Hidden orders in mail, issues or notes | Taint lock | A user can still click yes without reading. False information can still be read aloud |
 | Personal data sent to a cloud model | Masking | Names, addresses, numbers spoken as words |
 | Harmful commands | Fixed list of names, no shell | Whatever is on the list |
-| Another person or a video speaks | Clicks for risky actions | Reading aloud needs no click |
+| Another person or a video speaks | The name is needed first, the action is read out, commands after outside text need a click | Somebody in the room can say the name and then yes. Switch the wake name off in shared rooms |
 | Another website calls the server | Address and header checks | Other programs on the same laptop |
 
 ## Where this differs from the synopsis

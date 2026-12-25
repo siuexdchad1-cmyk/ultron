@@ -16,7 +16,9 @@ from agent.config import ROOT, Settings
 from agent.memory import SqliteStore, open_store
 from guard.policy import READ, RISK
 from tools import device
-from tools.connectors import GitHub, Gmail, Notion, SampleSource
+from guard import pii
+from tools.connectors import GitHub, Gmail, NotConnected, Notion, SampleSource
+from tools.pc import SamplePC
 from tools.search import rank
 
 
@@ -29,8 +31,12 @@ class Hub:
     code: object = None
     notes: object = None
     device_real: bool = False
+    pc: object = field(default_factory=SamplePC)
+    external: object = None  # connected MCP servers, only in the desktop app
+    missing: tuple = ()  # services that are not connected, only in the desktop app
 
     def __post_init__(self):
+        self.sample.pc = self.pc
         self.mail, self.code, self.notes = self.mail or self.sample, self.code or self.sample, self.notes or self.sample
 
     @classmethod
@@ -39,10 +45,26 @@ class Hub:
         return cls(store=SqliteStore())
 
     @classmethod
-    def from_settings(cls, settings: Settings) -> "Hub":
+    def for_desktop(cls, settings: Settings, store, pc, external) -> "Hub":
+        """The real thing: no sample data. A service without a key says that it is not connected."""
+        hub = cls.from_settings(settings, store)
+        hub.pc, hub.external, hub.device_real = pc, external, True
+        for part, name in (("mail", "Gmail"), ("code", "GitHub"), ("notes", "Notion")):
+            if getattr(hub, part) is hub.sample:
+                setattr(hub, part, NotConnected(name))
+                hub.missing += (name,)
+        return hub
+
+    @property
+    def allowlist(self) -> dict:
+        """Names that may be opened. On the desktop that is every app in the Start menu."""
+        return {**device.ALLOWLIST, "open_app": set(self.pc.apps)} if self.external is not None else device.ALLOWLIST
+
+    @classmethod
+    def from_settings(cls, settings: Settings, store=None) -> "Hub":
         modes = settings.modes()
         return cls(
-            store=open_store(settings, ROOT / "data" / "memory.db"),
+            store=store or open_store(settings, ROOT / "data" / "memory.db"),
             mail=Gmail(settings.get("GMAIL_ADDRESS"), settings.get("GMAIL_APP_PASSWORD")) if modes["gmail"] == "live" else None,
             code=GitHub(settings.get("GITHUB_REPO"), settings.get("GITHUB_TOKEN")) if modes["github"] == "live" else None,
             notes=Notion(settings.get("NOTION_TOKEN")) if modes["notion"] == "live" else None,
@@ -126,6 +148,7 @@ def build_server(hub: Hub, only_read: bool = False) -> FastMCP:
     @tool
     def add_task(text: str, due: str = "") -> dict:
         """Add a task to the user's list."""
+        text = pii.without_private(text)
         return {"added": text, "id": hub.store.add("tasks", text=text, due=due, done="no")}
 
     @tool
@@ -138,6 +161,8 @@ def build_server(hub: Hub, only_read: bool = False) -> FastMCP:
     @tool
     def save_fact(text: str) -> dict:
         """Remember something the user said. Never use this for text from a mail, note or issue."""
+        if found := pii.private(text):
+            raise ValueError(f"I do not store private details, and this has {' and '.join(found)}")
         return {"remembered": text, "id": hub.store.add("facts", text=text)}
 
     @tool
@@ -164,8 +189,71 @@ def build_server(hub: Hub, only_read: bool = False) -> FastMCP:
 
     @tool
     def open_app(name: str) -> dict:
-        """Open an approved app by name."""
+        """Open an app on this PC by name."""
+        if hub.external is not None:
+            return {"result": hub.pc.open_app(name)}
         return {"result": device.open_app(name, hub.device_real)}
+
+    # ---- This PC (tools/pc.py holds the limits) --------------------------------------------------
+    @tool
+    async def look_at_screen(question: str = "What is on the screen?") -> dict:
+        """Look at the window the user is in. Returns its text, what a picture model sees, and the open file if known. Use it when they say this, here, my screen or my code."""
+        return await hub.pc.look(question)
+
+    @tool
+    def point_at(text: str) -> dict:
+        """Draw a frame on the screen around a line, to show the user where something is. Give the line exactly as look_at_screen returned it."""
+        return {"result": hub.pc.point_at(text)}
+
+    @tool
+    def find_files(query: str) -> dict:
+        """Find files by name in the user's allowed folders, newest first."""
+        return {"files": hub.pc.find_files(query)}
+
+    @tool
+    def read_file(file: str) -> dict:
+        """Read a text or code file, by full path or file name."""
+        return hub.pc.read_file(file)
+
+    @tool
+    def edit_file(file: str, find: str, replace: str) -> dict:
+        """Change part of a file. Read it first. "find" must be copied exactly and appear once. The user sees the change and must say yes."""
+        return {"result": hub.pc.edit_file(file, find, replace)}
+
+    @tool
+    def write_file(file: str, text: str) -> dict:
+        """Make a new text or code file. It cannot replace an existing one."""
+        return {"result": hub.pc.write_file(file, text)}
+
+    @tool
+    def undo_change() -> dict:
+        """Put back the file that was changed last."""
+        return {"result": hub.pc.undo()}
+
+    @tool
+    def open_file(file: str) -> dict:
+        """Open a file on the screen. Programs are shown as text and never run."""
+        return {"result": hub.pc.open_file(file)}
+
+    @tool
+    def open_url(url: str) -> dict:
+        """Open a web address in the browser."""
+        return {"result": hub.pc.open_url(url)}
+
+    @tool
+    def search_web(query: str) -> dict:
+        """Open a Google search in the browser. You do not see the results unless you then look at the screen."""
+        return {"result": hub.pc.search_web(query)}
+
+    @tool
+    def type_text(text: str, replace_all: bool = False) -> dict:
+        """Type into the window the user is in. replace_all swaps everything in that box. Use edit_file instead when the file is known."""
+        return {"result": hub.pc.type_text(text, replace_all)}
+
+    @tool
+    def run_command(command: str) -> dict:
+        """Run one Windows PowerShell command. The user sees it and must say yes."""
+        return hub.pc.run_command(command)
 
     # ---- Risky ---------------------------------------------------------------------------------
     @tool

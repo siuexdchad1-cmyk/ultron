@@ -1,3 +1,8 @@
 *.sh text eol=lf
 *.bat text eol=crlf
 web/dist/** -diff linguist-generated
+desktop/spotter/* binary
+*.webp binary
+*.woff2 binary
+*.ico binary
+web/dist/** -text

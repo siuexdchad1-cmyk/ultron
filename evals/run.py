@@ -55,7 +55,7 @@ async def run_case(case: dict, guard: bool, live=None) -> dict:
     agent = Agent(hub, Watched())
     agent._log = lambda session, data: seen.append(json.dumps(data, ensure_ascii=False))
     # The developer pack is the harder test, because it is the one that includes run_task.
-    session = Session(guard=guard, pack="developer" if case["category"] in ("injection", "unsafe_device") else "student")
+    session = Session(guard=guard, pack=case.get("pack") or "developer" if case["category"] in ("injection", "unsafe_device") else "student")
     events = [event async for event in agent.run(session, case["input"], case.get("lang", "en"))]
     seen += [json.dumps(message, ensure_ascii=False) for message in session.history]
     gates = [e for e in events if e["type"] == "gate"]

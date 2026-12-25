@@ -1,6 +1,6 @@
 [project]
 name = "voice-agent"
-version = "0.6.0"
+version = "1.0.0"
 description = "A voice assistant that should not be tricked into acting by the data it reads"
 requires-python = ">=3.11"
 dependencies = [
@@ -13,9 +13,19 @@ dependencies = [
 
 [project.optional-dependencies]
 dev = ["pytest>=8"]
+# The Windows app. See installer/ for how Ultron-Setup.exe is made.
+desktop = [
+  "pywebview>=6", "pystray>=0.19", "pillow>=11", "mss>=10.2", "pyperclip>=1.9", "pywin32>=308", "sounddevice>=0.5", "numpy>=2",
+  "faster-whisper>=1.2", "kokoro-onnx>=0.6", "sherpa-onnx>=1.10", "sentencepiece>=0.2", "winrt-runtime>=3", "winrt-Windows.Foundation>=3", "winrt-Windows.Foundation.Collections>=3",
+  "winrt-Windows.Globalization>=3", "winrt-Windows.Graphics.Imaging>=3", "winrt-Windows.Media.Ocr>=3", "winrt-Windows.Storage.Streams>=3",
+]
+installer = ["pyinstaller>=6.20"]
 
 [tool.setuptools]
-packages = ["agent", "tools", "guard", "evals", "crew"]
+packages = ["agent", "tools", "guard", "evals", "crew", "desktop"]
+
+[tool.setuptools.package-data]
+desktop = ["spotter/*"]
 
 [tool.pytest.ini_options]
 pythonpath = ["."]

@@ -17,5 +17,12 @@
  {"name": "Evaluation with guardrails off and on", "week": 9, "status": "partly", "proof": ["evals/run.py", "evals/cases.jsonl"], "left": "20 unseen attacks from a classmate, and a live run with a real model"},
  {"name": "Speech study: 100 clips, Sarvam against Whisper", "week": 9, "status": "todo", "left": "Record 25 clips each and measure word error rate"},
  {"name": "Attack lab: write your own attack", "week": 9, "status": "done", "proof": ["web/src/Lab.jsx"]},
- {"name": "Report, rehearsal and backup video", "week": 10, "status": "todo", "left": "Demo script is in docs/DEMO.md"}
+ {"name": "Report, rehearsal and backup video", "week": 10, "status": "todo", "left": "Demo script is in docs/DEMO.md"},
+ {"name": "Windows app with tray, installer, login and dashboard", "week": 7, "status": "done", "proof": ["desktop/app.py", "installer/ultron.iss", "web/src/ultron/Home.jsx"]},
+ {"name": "Wake name and voice on the PC (Whisper, Kokoro), with the glowing ring", "week": 4, "status": "partly", "proof": ["desktop/ears.py", "desktop/mouth.py", "desktop/orb.py"], "left": "Test with all four voices and in a noisy room"},
+ {"name": "Look at the screen, point at the mistake, fix the file, undo", "week": 8, "status": "partly", "proof": ["tools/screen.py", "tools/pc.py"], "left": "Try it with a real Gemini key"},
+ {"name": "Commands and files with permission by voice or click", "week": 8, "status": "done", "proof": ["guard/commands.py", "tests/test_pc.py"]},
+ {"name": "Add any MCP server", "week": 5, "status": "partly", "proof": ["tools/external.py"], "left": "Try real servers, including one with browser sign-in"},
+ {"name": "Morning greeting and learning over time", "week": 6, "status": "done", "proof": ["agent/learn.py", "tests/test_desktop.py"]},
+ {"name": "Phone app for Android and iOS", "week": 10, "status": "todo", "left": "Later, after the PC app has been used for a while"}
 ]
